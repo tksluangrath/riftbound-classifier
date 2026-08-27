@@ -1,9 +1,3 @@
----
-noteId: "4e082160a23811f1a74c7b7f11dd6f9f"
-tags: []
-
----
-
 # Riftbound Card Classifier
 
 Identify a Riftbound TCG card from a photo. Give it a card image, get back the
