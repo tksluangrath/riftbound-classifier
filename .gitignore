@@ -1,0 +1,37 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Trained model weights (large, regenerable via evaluate.py / model.py)
+model.pt
+
+# LaTeX source + build artifacts (writeup.pdf is the shipped output)
+writeup.tex
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.fdb_latexmk
+*.fls
+*.bbl
+*.blg
+*.toc
+
+# OS
+.DS_Store
+
+# Streamlit secrets (config.toml has no secrets today, but keep this out if added)
+.streamlit/secrets.toml
+
+# Scratch / working directories
+_to_delete/
+.notebook/tmp/
+
+# Local tool config/state, not project source
+.claude/
+.agents/
+skills-lock.json

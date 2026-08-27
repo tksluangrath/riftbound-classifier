@@ -1,0 +1,93 @@
+card_id,name,local_path,capture_type
+card_000,Adaptatron,data/images/card_000_adaptatron.jpg,canonical
+card_001,"Ahri, Alluring",data/images/card_001_ahri-alluring.jpg,canonical
+card_002,"Anivia, Primal",data/images/card_002_anivia-primal.jpg,canonical
+card_003,Blastcone Fae,data/images/card_003_blastcone-fae.jpg,canonical
+card_004,Blind Fury,data/images/card_004_blind-fury.jpg,canonical
+card_005,Brazen Buccaneer,data/images/card_005_brazen-buccaneer.jpg,canonical
+card_006,"Caitlyn, Patrolling",data/images/card_006_caitlyn-patrolling.jpg,canonical
+card_007,Calm Rune,data/images/card_007_calm-rune.jpg,canonical
+card_008,Carnivorous Snapvine,data/images/card_008_carnivorous-snapvine.jpg,canonical
+card_009,Consult the Past,data/images/card_009_consult-the-past.jpg,canonical
+card_010,Defy,data/images/card_010_defy.jpg,canonical
+card_011,Disintegrate,data/images/card_011_disintegrate.jpg,canonical
+card_012,Eclipse Herald,data/images/card_012_eclipse-herald.jpg,canonical
+card_013,En Garde,data/images/card_013_en-garde.jpg,canonical
+card_014,Falling Comet,data/images/card_014_falling-comet.jpg,canonical
+card_015,Herald of Scales,data/images/card_015_herald-of-scales.jpg,canonical
+card_016,"Malzahar, Fanatic",data/images/card_016_malzahar-fanatic.jpg,canonical
+card_017,Meditation,data/images/card_017_meditation.jpg,canonical
+card_018,Mistfall,data/images/card_018_mistfall.jpg,canonical
+card_019,Noxus Saboteur,data/images/card_019_noxus-saboteur.jpg,canonical
+card_020,Orb of Regret,data/images/card_020_orb-of-regret.jpg,canonical
+card_021,Progress Day,data/images/card_021_progress-day.jpg,canonical
+card_022,Reinforce,data/images/card_022_reinforce.jpg,canonical
+card_023,Riptide Rex,data/images/card_023_riptide-rex.jpg,canonical
+card_024,Scrapyard Champion,data/images/card_024_scrapyard-champion.jpg,canonical
+card_025,Sky Splitter,data/images/card_025_sky-splitter.jpg,canonical
+card_026,Solari Shieldbearer,data/images/card_026_solari-shieldbearer.jpg,canonical
+card_027,Solari Shrine,data/images/card_027_solari-shrine.jpg,canonical
+card_028,Spoils of War,data/images/card_028_spoils-of-war.jpg,canonical
+card_029,"Taric, Protector",data/images/card_029_taric-protector.jpg,canonical
+card_030,Time Warp,data/images/card_030_time-warp.jpg,canonical
+card_031,Unchecked Power,data/images/card_031_unchecked-power.jpg,canonical
+card_032,Void Seeker,data/images/card_032_void-seeker.jpg,canonical
+card_033,"Volibear, Furious",data/images/card_033_volibear-furious.jpg,canonical
+card_034,Wraith of Echoes,data/images/card_034_wraith-of-echoes.jpg,canonical
+card_035,"Taric, Protector",data/images/card_029_taric-protector_photo1.jpg,photo
+card_036,"Malzahar, Fanatic",data/images/card_016_malzahar-fanatic_photo1.jpg,photo
+card_037,"Caitlyn, Patrolling",data/images/card_006_caitlyn-patrolling_photo1.jpg,photo
+card_038,"Anivia, Primal",data/images/card_002_anivia-primal_photo1.jpg,photo
+card_039,"Ahri, Alluring",data/images/card_001_ahri-alluring_photo1.jpg,photo
+card_040,"Void Seeker",data/images/card_032_void-seeker_photo1.jpg,photo
+card_041,"Riptide Rex",data/images/card_023_riptide-rex_photo1.jpg,photo
+card_042,"Solari Shieldbearer",data/images/card_026_solari-shieldbearer_photo1.jpg,photo
+card_043,"Sky Splitter",data/images/card_025_sky-splitter_photo1.jpg,photo
+card_044,"Volibear, Furious",data/images/card_033_volibear-furious_photo1.jpg,photo
+card_045,"Eclipse Herald",data/images/card_012_eclipse-herald_photo1.jpg,photo
+card_046,"Mistfall",data/images/card_018_mistfall_photo1.jpg,photo
+card_047,"Reinforce",data/images/card_022_reinforce_photo1.jpg,photo
+card_048,"Spoils of War",data/images/card_028_spoils-of-war_photo1.jpg,photo
+card_049,Blazing Scorcher,data/images/card_049_blazing-scorcher.jpg,canonical
+card_050,Chemtech Enforcer,data/images/card_050_chemtech-enforcer.jpg,canonical
+card_051,Cleave,data/images/card_051_cleave.jpg,canonical
+card_052,Flame Chompers,data/images/card_052_flame-chompers.jpg,canonical
+card_053,Fury Rune,data/images/card_053_fury-rune.jpg,canonical
+card_054,Get Excited!,data/images/card_054_get-excited.jpg,canonical
+card_055,Hextech Ray,data/images/card_055_hextech-ray.jpg,canonical
+card_056,Legion Rearguard,data/images/card_056_legion-rearguard.jpg,canonical
+card_057,Magma Wurm,data/images/card_057_magma-wurm.jpg,canonical
+card_058,Noxus Hopeful,data/images/card_058_noxus-hopeful.jpg,canonical
+card_059,Pouty Poro,data/images/card_059_pouty-poro.jpg,canonical
+card_060,Captain Farron,data/images/card_060_captain-farron.jpg,canonical
+card_061,Dangerous Duo,data/images/card_061_dangerous-duo.jpg,canonical
+card_062,Iron Ballista,data/images/card_062_iron-ballista.jpg,canonical
+card_063,Raging Soul,data/images/card_063_raging-soul.jpg,canonical
+card_064,Sun Disc,data/images/card_064_sun-disc.jpg,canonical
+card_065,Thermo Beam,data/images/card_065_thermo-beam.jpg,canonical
+card_066,Unlicensed Armory,data/images/card_066_unlicensed-armory.jpg,canonical
+card_067,Brynhir Thundersong,data/images/card_067_brynhir-thundersong.jpg,canonical
+card_068,"Darius, Trifarian",data/images/card_068_darius-trifarian.jpg,canonical
+card_069,"Draven, Showboat",data/images/card_069_draven-showboat.jpg,canonical
+card_070,Falling Star,data/images/card_070_falling-star.jpg,canonical
+card_071,"Jinx, Demolitionist",data/images/card_071_jinx-demolitionist.jpg,canonical
+card_072,Raging Firebrand,data/images/card_072_raging-firebrand.jpg,canonical
+card_073,Ravenborn Tome,data/images/card_073_ravenborn-tome.jpg,canonical
+card_074,Shakedown,data/images/card_074_shakedown.jpg,canonical
+card_075,"Tryndamere, Barbarian",data/images/card_075_tryndamere-barbarian.jpg,canonical
+card_076,"Vayne, Hunter",data/images/card_076_vayne-hunter.jpg,canonical
+card_077,"Vi, Destructive",data/images/card_077_vi-destructive.jpg,canonical
+card_078,Immortal Phoenix,data/images/card_078_immortal-phoenix.jpg,canonical
+card_079,Kadregrin the Infernal,data/images/card_079_kadregrin-the-infernal.jpg,canonical
+card_080,"Kai'Sa, Survivor",data/images/card_080_kai-sa-survivor.jpg,canonical
+card_081,Seal of Rage,data/images/card_081_seal-of-rage.jpg,canonical
+card_082,Charm,data/images/card_082_charm.jpg,canonical
+card_083,Clockwork Keeper,data/images/card_083_clockwork-keeper.jpg,canonical
+card_084,Find Your Center,data/images/card_084_find-your-center.jpg,canonical
+card_085,Playful Phantom,data/images/card_085_playful-phantom.jpg,canonical
+card_086,Rune Prison,data/images/card_086_rune-prison.jpg,canonical
+card_087,Stalwart Poro,data/images/card_087_stalwart-poro.jpg,canonical
+card_088,Stand United,data/images/card_088_stand-united.jpg,canonical
+card_089,Time Warp,data/images/card_030_time-warp_photo1.jpg,photo
+card_090,Unchecked Power,data/images/card_031_unchecked-power_photo1.jpg,photo
+card_091,Progress Day,data/images/card_021_progress-day_photo1.jpg,photo

@@ -1,0 +1,9 @@
+# Theme tokens translated from a WIRED-inspired DESIGN.md (getdesign.md/wired):
+# strict black-on-white editorial duet, hairline dividers, no shadows, square corners.
+[theme]
+base = "light"
+primaryColor = "#000000"
+backgroundColor = "#ffffff"
+secondaryBackgroundColor = "#f5f5f5"
+textColor = "#000000"
+font = "serif"

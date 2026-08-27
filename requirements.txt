@@ -1,0 +1,12 @@
+albumentations>=2.0
+easyocr
+numpy
+pandas
+Pillow
+pytest
+rapidfuzz
+scikit-learn
+scipy
+streamlit
+timm
+torch
