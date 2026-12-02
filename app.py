@@ -5,15 +5,10 @@ from pathlib import Path
 
 import streamlit as st
 
+from model import load_manifest, predict_topk
+
 st.set_page_config(page_title="Riftbound Card Classifier", page_icon="🃏")
 
-try:
-    from model import predict_topk, load_manifest
-except Exception:
-    predict_topk = None  # ponytail: model.py may not be ready yet, degrade gracefully
-
-# ponytail: hand-rolled CSS via unsafe_allow_html, the only styling hook Streamlit
-# gives a single-file app without a custom component.
 st.markdown(
     """
     <style>
@@ -85,45 +80,39 @@ if uploaded is not None:
     st.image(uploaded, caption="Uploaded image", use_container_width=True)
     st.markdown("</div>", unsafe_allow_html=True)
 
-    if predict_topk is None:
-        st.error("Model not ready yet. Predictions unavailable.")
-    else:
-        with tempfile.NamedTemporaryFile(suffix=Path(uploaded.name).suffix, delete=False) as tmp:
-            tmp.write(uploaded.getvalue())
-            tmp_path = tmp.name
+    with tempfile.NamedTemporaryFile(suffix=Path(uploaded.name).suffix, delete=False) as tmp:
+        tmp.write(uploaded.getvalue())
+        tmp_path = tmp.name
 
-        try:
-            with st.spinner("Identifying card..."):
-                results = predict_topk(tmp_path, k=5)
+    try:
+        with st.spinner("Identifying card..."):
+            results = predict_topk(tmp_path, k=5)
 
-            top_name = results[0][0]
-            st.markdown('<hr class="result-divider">', unsafe_allow_html=True)
+        top_name = results[0][0]
+        st.markdown('<hr class="result-divider">', unsafe_allow_html=True)
 
-            # ponytail: prefer the canonical row when a name has both a
-            # canonical and a real-photo row, for a clean reference image.
-            manifest = load_manifest().sort_values("capture_type")
-            match = manifest[manifest["name"] == top_name]
-            if not match.empty:
-                st.subheader("Best match")
-                col1, col2 = st.columns(2)
-                col1.image(uploaded, caption="Your photo", use_container_width=True)
-                col2.image(match.iloc[0]["abs_path"], caption=top_name, use_container_width=True)
+        # Show the canonical image when a card also has a photo row.
+        manifest = load_manifest().sort_values("capture_type")
+        match = manifest[manifest["name"] == top_name]
+        if not match.empty:
+            st.subheader("Best match")
+            col1, col2 = st.columns(2)
+            col1.image(uploaded, caption="Your photo", use_container_width=True)
+            col2.image(match.iloc[0]["abs_path"], caption=top_name, use_container_width=True)
 
-            st.subheader("Top 5 predictions")
-            st.markdown('<div class="card-frame">', unsafe_allow_html=True)
-            # ponytail: Streamlit wraps every st.markdown call in its own DOM
-            # container, so CSS nth-child stagger can't see sibling position;
-            # set the delay inline per row instead.
-            for i, (name, confidence) in enumerate(results):
-                st.markdown(
-                    f'<div class="pred-row" style="animation-delay:{i * 40}ms">'
-                    f'<span class="pred-name">{name}</span>'
-                    f'<span class="pred-confidence">{confidence:.1%}</span></div>',
-                    unsafe_allow_html=True,
-                )
-                st.progress(min(max(confidence, 0.0), 1.0))
-            st.markdown("</div>", unsafe_allow_html=True)
-        except Exception as exc:
-            st.error(f"Prediction failed: {exc}")
-        finally:
-            Path(tmp_path).unlink(missing_ok=True)
+        st.subheader("Top 5 predictions")
+        st.markdown('<div class="card-frame">', unsafe_allow_html=True)
+        # Inline delay: Streamlit wraps each markdown call, so nth-child can't stagger.
+        for i, (name, confidence) in enumerate(results):
+            st.markdown(
+                f'<div class="pred-row" style="animation-delay:{i * 40}ms">'
+                f'<span class="pred-name">{name}</span>'
+                f'<span class="pred-confidence">{confidence:.1%}</span></div>',
+                unsafe_allow_html=True,
+            )
+            st.progress(min(max(confidence, 0.0), 1.0))
+        st.markdown("</div>", unsafe_allow_html=True)
+    except Exception as exc:
+        st.error(f"Prediction failed: {exc}")
+    finally:
+        Path(tmp_path).unlink(missing_ok=True)

@@ -1,14 +1,6 @@
-"""Riftbound TCG canonical-card scraper + manifest builder.
+"""Download canonical card images from tcgodds.com and append them to data/manifest.csv.
 
-Card list below: 35 cards randomly sampled (seed 20260825) from the
-Origins base-card catalog on riftbound.gg, matched against tcgodds.com's
-image index by normalized name. This is still a placeholder, not the
-user's real collection (which wasn't available at build time) -- replace
-with your own owned cards before photographing for Day 1, then re-run
-this script to rebuild the manifest.
-
-Images here are ~200px thumbnails (fine for a code-correctness smoke
-test) -- find a higher-resolution source before a real training run.
+Images are ~200px thumbnails. Cards already in the manifest are skipped.
 """
 import csv
 import hashlib
@@ -54,9 +46,7 @@ CARDS = [
     ("Void Seeker", "Uncommon", "https://img.tcgodds.com/cards/652795_200w.jpg"),
     ("Volibear, Furious", "Epic", "https://img.tcgodds.com/cards/652815_200w.jpg"),
     ("Wraith of Echoes", "Rare", "https://img.tcgodds.com/cards/652900_200w.jpg"),
-    # +40 expansion: next 40 non-Showcase cards from tcgodds.com's Origins
-    # checklist (https://tcgodds.com/riftbound/origins/cards/) not already
-    # above, taken in checklist order, IDs verified live (HTTP 200, image/jpeg).
+    # Next 40 non-Showcase cards from the Origins checklist, in order.
     ("Blazing Scorcher", "Common", "https://img.tcgodds.com/cards/652771_200w.jpg"),
     ("Chemtech Enforcer", "Common", "https://img.tcgodds.com/cards/652773_200w.jpg"),
     ("Cleave", "Common", "https://img.tcgodds.com/cards/652774_200w.jpg"),
@@ -99,7 +89,7 @@ CARDS = [
     ("Stand United", "Common", "https://img.tcgodds.com/cards/652829_200w.jpg"),
 ]
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 IMAGES_DIR = os.path.join(ROOT, "data", "images")
 MANIFEST_PATH = os.path.join(ROOT, "data", "manifest.csv")
 USER_AGENT = "riftbound-classifier-portfolio-project/1.0 (personal, non-commercial)"
@@ -125,10 +115,7 @@ def load_existing_manifest():
     with open(MANIFEST_PATH, newline="") as f:
         rows = list(csv.DictReader(f))
     existing_canonical = {r["name"].strip().lower() for r in rows if r["capture_type"] == "canonical"}
-    # ponytail: card_id is a flat "card_NNN" sequence across the whole file
-    # (canonical and photo rows share one counter), so the next id must be
-    # max(existing) + 1, not len(CARDS) -- reusing an id would collide with
-    # an existing photo row appended after the original 35 canonical ones.
+    # Canonical and photo rows share one id counter, so continue from the max.
     used_nums = [int(r["card_id"].split("_")[1]) for r in rows if r["card_id"].startswith("card_")]
     next_id = max(used_nums, default=-1) + 1
     return existing_canonical, next_id, False
@@ -170,12 +157,9 @@ def scrape():
             "capture_type": "canonical",
         })
         next_id += 1
-        time.sleep(1.5)  # throttle: ~1 req per 1.5s per tcgodds.com robots.txt (Allow: /, no crawl-delay set)
+        time.sleep(1.5)  # be polite to tcgodds.com
 
-    # True OS-level append: the file is not opened for writing at all unless
-    # there is something new to add, so pre-existing bytes (including rows
-    # added by hand outside this script, with their own quoting/line-ending
-    # quirks) are never touched, re-serialized, or reordered.
+    # Append only, so hand-added rows are never rewritten.
     if new_rows:
         mode = "w" if needs_header else "a"
         with open(MANIFEST_PATH, mode, newline="") as f:

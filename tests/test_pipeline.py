@@ -2,7 +2,7 @@ import os
 import pandas as pd
 import pytest
 
-REPO_ROOT = os.path.dirname(os.path.abspath(__file__))
+REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 MANIFEST = os.path.join(REPO_ROOT, "data", "manifest.csv")
 
 
@@ -35,17 +35,13 @@ def test_local_paths_exist_on_disk():
 
 
 def test_no_leakage_helper_catches_real_overlap():
-    # prove the leak-detection logic actually fires, not just trivially passes
     with pytest.raises(AssertionError):
         check_no_leakage(train_ids=["card_000", "card_001"], test_ids=["card_001", "card_002"])
-    # and confirm it's silent when there's genuinely no overlap
     check_no_leakage(train_ids=["card_000"], test_ids=["card_001"])
 
 
 def test_no_leakage_between_canonical_and_photo_splits():
-    """Canonical rows are today's train-candidates, photo rows (once they
-    exist) are the real-photo test set. No card_id or local_path may appear
-    in both groups, or reported accuracy would be fraudulent."""
+    """No card_id or local_path may be in both the canonical (train) and photo (test) rows."""
     df = load_manifest()
     train_df = df[df["capture_type"] == "canonical"]
     test_df = df[df["capture_type"] == "photo"]
