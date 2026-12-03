@@ -167,8 +167,6 @@ def ocr_read_title(image_path: str) -> tuple[str, float]:
 def ocr_name_scores(ocr_text: str, names: list[str]) -> dict[str, float]:
     """Fuzzy match OCR text against every name. Returns a 0-1 score per name."""
     from rapidfuzz import fuzz
-    if not ocr_text:
-        return {n: 0.0 for n in names}
     return {n: fuzz.token_sort_ratio(ocr_text, n) / 100.0 for n in names}
 
 
@@ -187,18 +185,15 @@ def predict_topk_ocr_fusion(image_path: str, k: int, df: pd.DataFrame) -> list[t
     visual_scores = _visual_scores(image_path, df)
     names = list(visual_scores.keys())
 
-    ocr_text, ocr_conf = ocr_read_title(image_path)
-    if ocr_conf < OCR_MIN_CONFIDENCE or not ocr_text:
-        order = sorted(names, key=lambda n: -visual_scores[n])[:k]
-        return [(n, visual_scores[n]) for n in order]
-
-    ocr_scores = ocr_name_scores(ocr_text, names)
-    fused = {
-        n: (1 - OCR_FUSION_WEIGHT) * visual_scores[n] + OCR_FUSION_WEIGHT * ocr_scores[n]
-        for n in names
-    }
-    order = sorted(names, key=lambda n: -fused[n])[:k]
-    return [(n, fused[n]) for n in order]
+    # ocr_read_title already drops anything under OCR_MIN_CONFIDENCE.
+    ocr_text, _ = ocr_read_title(image_path)
+    scores = visual_scores
+    if ocr_text:
+        ocr_scores = ocr_name_scores(ocr_text, names)
+        scores = {n: (1 - OCR_FUSION_WEIGHT) * visual_scores[n] + OCR_FUSION_WEIGHT * ocr_scores[n]
+                  for n in names}
+    order = sorted(names, key=lambda n: -scores[n])[:k]
+    return [(n, scores[n]) for n in order]
 
 
 # --- Public interface ---
@@ -220,14 +215,7 @@ def predict_topk(image_path: str, k: int = 5, mode: str = "embed") -> list[tuple
 
 # --- Smoke tests ---
 
-def run_embed_smoke_test(k: int = 5, seed: int | None = None) -> float:
-    if seed is not None:
-        import random
-        random.seed(seed)
-        np.random.seed(seed)
-        # Albumentations 2.x has its own RNG.
-        AUGMENT.set_random_seed(seed)
-
+def run_embed_smoke_test(k: int = 5) -> float:
     df = load_manifest()
     print(f"[embed] building nearest-neighbor index from {len(df)} canonical images...")
     index, names = build_index(df)

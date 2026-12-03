@@ -169,7 +169,7 @@ def phase1_report(result):
             if subset == "real":
                 print(f"[{m}/{subset}] CAUTION: n={len(true)} is small; treat this CI as wide/rough, not precise.")
 
-            cm, macro_f1 = confusion_and_macro_f1(true, pred, labels=classes)
+            _, macro_f1 = confusion_and_macro_f1(true, pred, labels=classes)
             print(f"[{m}/{subset}] macro F1 = {macro_f1:.3f}")
 
     if "embed" in result and "finetune" in result:
