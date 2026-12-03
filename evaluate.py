@@ -1,12 +1,8 @@
-"""Small evaluation toolkit for a ~30-50 class, ~5-8 photos/class classifier.
-
-Plain functions on numpy arrays / lists of labels - no classes, no config.
-"""
+"""Evaluation stats for small test sets, plus the report behind docs/writeup.pdf."""
 import os
 import tempfile
 
 import numpy as np
-import torch
 from PIL import Image
 from scipy.stats import norm
 from sklearn.metrics import confusion_matrix, f1_score
@@ -15,8 +11,7 @@ import model as model_mod
 
 
 def wilson_ci(successes, n, confidence=0.95):
-    """Per-class accuracy CI when n is tiny (~5-8 photos/class) - normal
-    approximation (p +/- z*stderr) is unreliable that small, Wilson isn't."""
+    """Accuracy CI that stays sane for tiny n."""
     if n == 0:
         return (0.0, 0.0)
     z = norm.ppf(1 - (1 - confidence) / 2)
@@ -28,8 +23,7 @@ def wilson_ci(successes, n, confidence=0.95):
 
 
 def bootstrap_accuracy_ci(y_true, y_pred, n_boot=2000, confidence=0.95, seed=0):
-    """Overall accuracy CI when you only have a point estimate (~200 preds)
-    and want to know how much that number could shift on a different sample."""
+    """Bootstrap CI for overall accuracy."""
     y_true = np.asarray(y_true)
     y_pred = np.asarray(y_pred)
     n = len(y_true)
@@ -43,8 +37,7 @@ def bootstrap_accuracy_ci(y_true, y_pred, n_boot=2000, confidence=0.95, seed=0):
 
 
 def mcnemar_test(y_true, y_pred_a, y_pred_b):
-    """Compare two model checkpoints on the SAME test set (paired predictions,
-    not independent samples) - use this instead of a two-proportion z-test."""
+    """Exact McNemar p-value for two models on the same test set."""
     from scipy.stats import binomtest
     y_true = np.asarray(y_true)
     correct_a = np.asarray(y_pred_a) == y_true
@@ -59,50 +52,23 @@ def mcnemar_test(y_true, y_pred_a, y_pred_b):
 
 
 def confusion_and_macro_f1(y_true, y_pred, labels=None):
-    """Uneven per-class photo counts make plain accuracy misleading - use
-    this to see per-class errors and a class-frequency-agnostic score."""
+    """Confusion matrix and macro F1 (fair when class counts are uneven)."""
     cm = confusion_matrix(y_true, y_pred, labels=labels)
     macro_f1 = f1_score(y_true, y_pred, labels=labels, average="macro")
     return cm, macro_f1
 
 
-# ---------------------------------------------------------------------------
-# Phase-1 report: proxy (canonical-only classes, augmented) vs. real
-# (classes with a capture_type="photo" row) split, for the embed and
-# finetune modes, on identical augmented images per draw so embed-vs-finetune
-# McNemar comparisons stay validly paired. Index/checkpoint are built once
-# and reused -- predict_topk() rebuilds them per call, too slow for the
-# hundreds of queries here.
-# ---------------------------------------------------------------------------
+# --- Phase-1 report: augmented canonical ("proxy") vs real photos, embed vs finetune.
+# Both modes see the same augmented images, so McNemar stays paired.
 
 def _embed_predict5(query_path, index, names, k=5):
     query_emb = model_mod.embed_image(query_path, augment=False)
     return model_mod._topk_from_embedding(query_emb, index, names, k)
 
 
-def _load_finetune_model():
-    ckpt = torch.load(model_mod.CKPT_PATH, map_location="cpu")
-    names = ckpt["class_names"]
-    m = model_mod.build_finetune_model(len(names))
-    m.load_state_dict(ckpt["state_dict"])
-    m.eval()
-    return m, names
-
-
-def _finetune_predict5(query_path, ft_model, class_names, k=5):
-    x = model_mod.load_image_tensor(query_path, augment=False).unsqueeze(0)
-    with torch.no_grad():
-        probs = torch.softmax(ft_model(x), dim=1).squeeze(0).numpy()
-    order = np.argsort(-probs)[:k]
-    return [(class_names[i], float(probs[i])) for i in order]
-
-
 def run_phase1_predictions(n_draws=5, seed0=0):
-    """Returns predictions for both modes, split into proxy (augmented
-    canonical, n_draws seeded draws, pooled) and real (actual photo rows,
-    unaugmented) subsets. Real-subset embed predictions exclude the queried
-    row from its own reference index (leave-one-out) -- otherwise a real
-    photo sitting in the index would trivially match itself."""
+    """Predictions per mode on proxy and real subsets. Real-photo embed
+    queries leave themselves out of the index so they can't match themselves."""
     df = model_mod.load_manifest()
     canonical_df = df[df["capture_type"] == "canonical"].reset_index(drop=True)
     photo_df = df[df["capture_type"] == "photo"].reset_index(drop=True)
@@ -111,7 +77,7 @@ def run_phase1_predictions(n_draws=5, seed0=0):
     modes = ["embed", "finetune"] if has_ckpt else ["embed"]
 
     index, names = model_mod.build_index(df)
-    ft_model, ft_names = _load_finetune_model() if has_ckpt else (None, None)
+    ft_model, ft_names = model_mod.load_finetune_model() if has_ckpt else (None, None)
 
     result = {m: {"proxy": {"card_ids": [], "true": [], "pred": [], "is_real_class": []},
                   "real": {"card_ids": [], "true": [], "pred": []}}
@@ -121,7 +87,7 @@ def run_phase1_predictions(n_draws=5, seed0=0):
     with tempfile.TemporaryDirectory() as tmpdir:
         for seed in range(seed0, seed0 + n_draws):
             np.random.seed(seed)
-            model_mod.AUGMENT.set_random_seed(seed)  # see model.py note: Compose has its own RNG
+            model_mod.AUGMENT.set_random_seed(seed)
             correct5 = {m: 0 for m in modes}
             for _, row in canonical_df.iterrows():
                 img = np.array(Image.open(row["abs_path"]).convert("RGB"))
@@ -131,7 +97,7 @@ def run_phase1_predictions(n_draws=5, seed0=0):
                 for m in modes:
                     preds5 = (_embed_predict5(tmp_path, index, names)
                               if m == "embed" else
-                              _finetune_predict5(tmp_path, ft_model, ft_names))
+                              model_mod.finetune_topk(tmp_path, ft_model, ft_names, 5))
                     pred_names5 = [n for n, _ in preds5]
                     if row["name"] in pred_names5:
                         correct5[m] += 1
@@ -151,7 +117,7 @@ def run_phase1_predictions(n_draws=5, seed0=0):
                     loo_index, loo_names = model_mod.build_index(sub)
                     preds5 = _embed_predict5(row["abs_path"], loo_index, loo_names)
                 else:
-                    preds5 = _finetune_predict5(row["abs_path"], ft_model, ft_names)
+                    preds5 = model_mod.finetune_topk(row["abs_path"], ft_model, ft_names, 5)
                 pred_names5 = [n for n, _ in preds5]
                 if row["name"] in pred_names5:
                     correct5_real[m] += 1
@@ -169,8 +135,7 @@ def run_phase1_predictions(n_draws=5, seed0=0):
 
 
 def phase1_report(result):
-    """Prints the Wilson/bootstrap/McNemar/confusion breakdown, split proxy
-    vs. real, for every mode present in `result`."""
+    """Print Wilson, bootstrap, macro F1, and McNemar results for each mode."""
     modes = [m for m in ("embed", "finetune") if m in result]
     meta = result["_meta"]
 
@@ -204,7 +169,7 @@ def phase1_report(result):
             if subset == "real":
                 print(f"[{m}/{subset}] CAUTION: n={len(true)} is small; treat this CI as wide/rough, not precise.")
 
-            cm, macro_f1 = confusion_and_macro_f1(true, pred, labels=classes)
+            _, macro_f1 = confusion_and_macro_f1(true, pred, labels=classes)
             print(f"[{m}/{subset}] macro F1 = {macro_f1:.3f}")
 
     if "embed" in result and "finetune" in result:
@@ -220,7 +185,7 @@ def phase1_report(result):
 
 
 if __name__ == "__main__":
-    # synthetic data - independent of model.py / scrape.py
+    # Self-check on synthetic labels; does not load the model.
     classes = ["ashe", "jinx", "vi", "ekko"]
     rng = np.random.default_rng(42)
     y_true = rng.choice(classes, size=40)

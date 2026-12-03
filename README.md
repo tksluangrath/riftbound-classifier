@@ -1,116 +1,103 @@
 # Riftbound Card Classifier
 
-Identify a Riftbound TCG card from a photo. Give it a card image, get back the
-five most likely card names, ranked.
+Identify a Riftbound TCG card from a photo. You give it an image and it returns the five most likely card names, ranked.
 
-The default mode is a nearest-neighbor search over ResNet18 embeddings of the
-canonical card art, with no training involved. There's also a fine-tuned
-classifier head and an OCR-fusion mode. Neither beat the plain embedding
-baseline on real photos; `writeup.pdf` has the numbers.
+![Demo](docs/demo.gif)
 
-## Getting started
+## How it works
 
-Local setup for development. There's no hosted version. The demo runs on your
-machine through Streamlit.
+There are three modes in `model.py`:
 
-### Prerequisites
+- **embed** (default): embeds the image with a pretrained ResNet18 and finds the closest canonical card images. No training.
+- **finetune**: a ResNet18 with a trained final layer.
+- **ocr_fusion**: reads the card name with EasyOCR and mixes a fuzzy name match into the embed score.
 
-Python 3.10 or newer and pip. PyTorch, timm, and EasyOCR together pull a few
-hundred MB, so use a virtualenv:
+The embed mode works best. The fine-tuned head scored near chance, and OCR fusion hurt accuracy on cards that have a real photo. The details are in [docs/writeup.pdf](docs/writeup.pdf).
+
+## Results
+
+From the write-up, which used an earlier set of 35 cards (49 images). Top-1 accuracy:
+
+- Embed: 92.6% on augmented reference images, 71.4% on 14 real photos.
+- Fine-tuned head: 5.1% and 0.0%.
+- OCR fusion, on augmented images: helped cards with no real photo (92.4% to 95.2%) but hurt cards with one (92.9% to 51.4%). On the 14 real photos it went from 71.4% to 78.6%, too few to tell.
+
+The sample is small, so treat these as rough.
+
+## Project layout
 
 ```
+model.py          Classifier and smoke tests
+evaluate.py       Stats helpers (Wilson CI, bootstrap, McNemar, macro F1) and the write-up report
+app.py            Streamlit demo
+scripts/scrape.py Downloads card images and updates data/manifest.csv
+tests/            pytest checks for the manifest
+data/             Card images and manifest.csv
+docs/             Write-up, demo gif, figures
+```
+
+## Setup
+
+You need Python 3.10 or newer. Use a virtual environment, since PyTorch and EasyOCR are large.
+
+```bash
 python3 -m venv .venv && source .venv/bin/activate
-```
-
-### Installing
-
-Install the dependencies:
-
-```
 pip install -r requirements.txt
 ```
 
-Build the index and run the embedding smoke test. The first run downloads the
-ImageNet ResNet18 weights, so it needs network access once:
+The first run downloads the ImageNet ResNet18 weights, so it needs internet once.
 
-```
+## Usage
+
+Run the embed smoke test. It classifies augmented copies of the card images:
+
+```bash
 python3 model.py --mode embed
 ```
 
-You should see augmented copies of the canonical images classified back
-against the canonical index:
+Train the fine-tuned head (saves `model.pt`):
 
-```
-[embed] building nearest-neighbor index from 75 canonical images...
-[embed] top-5 smoke-test accuracy: 1.000 (75/75)
+```bash
+python3 model.py --mode finetune --time-budget-sec 900
 ```
 
-To classify an image from Python:
+Classify an image from Python:
 
-```
->>> from model import predict_topk
->>> predict_topk("data/images/card_001_ahri-alluring_photo1.jpg", k=5)
-[('Ahri, Alluring', 0.93), ('Malzahar, Fanatic', 0.71), ...]
+```python
+from model import predict_topk
+predict_topk("data/images/card_001_ahri-alluring_photo1.jpg", k=5)
+# mode can be "embed", "finetune", or "ocr_fusion"
 ```
 
-Or run the demo and upload a photo:
+Run the demo and upload a photo or use your camera:
 
-```
+```bash
 streamlit run app.py
 ```
 
-## Running the tests
+It runs at http://localhost:8501.
 
+Re-download card images (cards already in the manifest are skipped):
+
+```bash
+python3 scripts/scrape.py
 ```
-python3 -m pytest test_pipeline.py
-```
 
-### Manifest and leakage checks
+## Tests
 
-`test_pipeline.py` checks the dataset manifest that every other script reads:
-no duplicate `card_id`, no null `name` or `local_path`, every referenced image
-actually on disk, and no `card_id` shared between the `canonical` split (train
-candidates) and the `photo` split (the real test set). That split check is the
-one that matters. A leak there would quietly inflate every accuracy number.
-
-### Stats helpers
-
-Running `evaluate.py` on its own exercises the Wilson CI, bootstrap CI,
-McNemar, and confusion/macro-F1 helpers against synthetic labels. It never
-touches the model, so it catches breakage in the stats code by itself.
-
-```
+```bash
+python3 -m pytest tests/
 python3 evaluate.py
 ```
 
-## Deployment
+- `tests/test_pipeline.py` checks the manifest: no duplicate ids, no empty names or paths, every image exists, and no card is in both the canonical (train) and photo (test) sets.
+- `evaluate.py` runs the stats helpers on fake labels. It does not load the model.
 
-None. To show the demo to someone, run `streamlit run app.py` anywhere the
-dependencies are installed. It listens on port 8501.
+## Data sources
 
-## Built With
-
-* [PyTorch](https://pytorch.org/), model and training loop
-* [timm](https://github.com/huggingface/pytorch-image-models), ResNet18 backbone, ImageNet-pretrained
-* [Albumentations](https://albumentations.ai/), augmentation that fakes a phone photo: perspective, glare, blur, occlusion
-* [EasyOCR](https://github.com/JaidedAI/EasyOCR) and [RapidFuzz](https://github.com/rapidfuzz/RapidFuzz), the optional OCR-fusion mode
-* [scikit-learn](https://scikit-learn.org/) and [SciPy](https://scipy.org/), evaluation statistics
-* [Streamlit](https://streamlit.io/), demo UI
-
-## Versioning
-
-No release tags yet. History lives on `main`.
-
-## Authors
-
-Terrance Luangrath ([tksluangrath](https://github.com/tksluangrath))
+- Card images from the [tcgodds.com](https://tcgodds.com/riftbound/origins/cards/) Origins checklist.
+- Real photos from marketplace and r/RiftboundTCGTRADES listings.
 
 ## License
 
 MIT. See [LICENSE](LICENSE).
-
-## Acknowledgments
-
-* Canonical card images scraped from [tcgodds.com](https://tcgodds.com/riftbound/origins/cards/)'s Origins checklist
-* Real card photos from marketplace and r/RiftboundTCGTRADES listings
-* Method, negative results, and confidence intervals: `writeup.pdf`
