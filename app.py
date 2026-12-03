@@ -28,13 +28,6 @@ st.markdown(
         border-top: 1px solid #e0e0e0;
         margin: 32px 0 0 0;
     }
-    .card-frame {
-        border: 1px solid #e0e0e0;
-        padding: 16px 20px;
-        background: #ffffff;
-        animation: card-enter 300ms cubic-bezier(0.16, 1, 0.3, 1);
-    }
-    .card-frame + .card-frame { margin-top: 16px; }
     .pred-row {
         display: flex;
         justify-content: space-between;
@@ -49,16 +42,11 @@ st.markdown(
     div[data-testid="stProgress"] div[role="progressbar"] > div {
         transition: width 400ms cubic-bezier(0.16, 1, 0.3, 1);
     }
-    @keyframes card-enter {
-        from { opacity: 0; transform: translateY(8px); }
-        to { opacity: 1; transform: translateY(0); }
-    }
     @keyframes row-enter {
         from { opacity: 0; transform: translateY(6px); }
         to { opacity: 1; transform: translateY(0); }
     }
     @media (prefers-reduced-motion: reduce) {
-        .card-frame { animation: none; }
         .pred-row { animation: none; }
         div[data-testid="stProgress"] div[role="progressbar"] > div { transition: none; }
     }
@@ -76,9 +64,7 @@ else:
     uploaded = st.camera_input("Take a photo")
 
 if uploaded is not None:
-    st.markdown('<div class="card-frame">', unsafe_allow_html=True)
     st.image(uploaded, caption="Uploaded image", use_container_width=True)
-    st.markdown("</div>", unsafe_allow_html=True)
 
     with tempfile.NamedTemporaryFile(suffix=Path(uploaded.name).suffix, delete=False) as tmp:
         tmp.write(uploaded.getvalue())
@@ -101,7 +87,6 @@ if uploaded is not None:
             col2.image(match.iloc[0]["abs_path"], caption=top_name, use_container_width=True)
 
         st.subheader("Top 5 predictions")
-        st.markdown('<div class="card-frame">', unsafe_allow_html=True)
         # Inline delay: Streamlit wraps each markdown call, so nth-child can't stagger.
         for i, (name, confidence) in enumerate(results):
             st.markdown(
@@ -111,7 +96,6 @@ if uploaded is not None:
                 unsafe_allow_html=True,
             )
             st.progress(min(max(confidence, 0.0), 1.0))
-        st.markdown("</div>", unsafe_allow_html=True)
     except Exception as exc:
         st.error(f"Prediction failed: {exc}")
     finally:
