@@ -12,7 +12,7 @@ There are three modes in `model.py`:
 - **finetune**: a ResNet18 with a trained final layer.
 - **ocr_fusion**: reads the card name with EasyOCR and mixes a fuzzy name match into the embed score.
 
-The embed mode works best. The fine-tuned head scored near chance, and OCR fusion made real photos worse. The details are in [docs/writeup.pdf](docs/writeup.pdf).
+The embed mode works best. The fine-tuned head scored near chance, and OCR fusion hurt accuracy on cards that have a real photo. The details are in [docs/writeup.pdf](docs/writeup.pdf).
 
 ## Results
 
@@ -20,7 +20,7 @@ From the write-up, which used an earlier set of 35 cards (49 images). Top-1 accu
 
 - Embed: 92.6% on augmented reference images, 71.4% on 14 real photos.
 - Fine-tuned head: 5.1% and 0.0%.
-- OCR fusion: helped cards with no real photo (92.4% to 95.2%) but hurt cards with one (92.9% to 51.4%).
+- OCR fusion, on augmented images: helped cards with no real photo (92.4% to 95.2%) but hurt cards with one (92.9% to 51.4%). On the 14 real photos it went from 71.4% to 78.6%, too few to tell.
 
 The sample is small, so treat these as rough.
 

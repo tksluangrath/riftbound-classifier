@@ -96,7 +96,7 @@ def _topk_from_embedding(query_emb: np.ndarray, index: np.ndarray, names: list[s
 
 def build_finetune_model(num_classes: int) -> nn.Module:
     m = timm.create_model("resnet18", pretrained=True, num_classes=num_classes)
-    # ponytail: only the fc layer trains, so it runs fast on CPU.
+    # Only the fc layer trains, so it runs fast on CPU.
     for name, p in m.named_parameters():
         p.requires_grad = name.startswith("fc.")
     return m
@@ -128,7 +128,7 @@ def get_val_split(df: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, bool]:
     return df, df, False  # stand-in: validate on augmented copies of the same rows
 
 
-# --- OCR fusion (optional). It hurt accuracy on real photos; see docs/writeup.pdf. ---
+# --- OCR fusion (optional). It hurt accuracy on cards with a real photo; see docs/writeup.pdf. ---
 
 # Measured: the card name sits at about 0.56-0.63 of image height.
 TITLE_CROP_Y_FRAC = (0.50, 0.66)
